@@ -3,7 +3,7 @@
 // email: the email of the one shared user you created in Supabase > Authentication > Users.
 // The password is NOT stored here: people type it on the page.
 window.WELTKARTE = {
-  url: 'YOUR_SUPABASE_URL',
-  key: 'YOUR_SUPABASE_ANON_KEY',
-  email: 'YOUR_SHARED_USER_EMAIL'
+  url: 'https://ibemkzhtacmenlgfgfhv.supabase.co',
+  key: 'sb_publishable_zVh9m3Vxbxi-OB6_vbsNUg_o4tZGiOZ',
+  email: 'aidfejz@gmail.com'
 };
