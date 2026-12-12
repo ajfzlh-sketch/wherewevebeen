@@ -32,5 +32,10 @@ create policy "read visits" on public.visits for select using (true);
 create policy "write people" on public.people for all to authenticated using (true) with check (true);
 create policy "write visits" on public.visits for all to authenticated using (true) with check (true);
 
+-- Let the website's roles use the tables (new Supabase projects don't do this automatically).
+grant usage on schema public to anon, authenticated;
+grant select on public.people, public.visits to anon, authenticated;
+grant insert, update, delete on public.people, public.visits to authenticated;
+
 -- Live updates for everyone who has the map open.
 alter publication supabase_realtime add table public.people, public.visits;
