@@ -13,7 +13,7 @@ create table if not exists public.visits (
   id    text primary key,
   owner uuid default auth.uid() references auth.users(id) on delete set null,
   p     text not null references public.people(id) on delete cascade,
-  k     text not null check (k in ('country','city')),
+  k     text not null check (k in ('country','city','wish')),
   c     text not null,
   n     text,
   lat   double precision,

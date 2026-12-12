@@ -8,6 +8,10 @@
 <meta property="og:title" content="Where we've been">
 <meta property="og:description" content="Our travel globe: every country and city we've been to, on one interactive 3D map.">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://ajfzlh-sketch.github.io/wherewevebeen/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f5f7fb">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%232f6bff'/%3E%3Cpath d='M4 16h24M16 2c5 4 5 24 0 28M16 2c-5 4-5 24 0 28' stroke='%23fff' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 <meta name="claude:search" content="A full-screen 3D globe where several travellers mark where they have been. Click a country to zoom in, then tick the cities you visited; visited countries light up in each person's colour and cities appear as pins. A collapsible side panel lists travellers, their trips and the cities of the selected country. A shared travel map, like a scratch map or a been-there map.">
@@ -133,6 +137,17 @@ input.col{width:40px;height:40px;border:1px solid var(--line);border-radius:10px
 .whole:hover{border-color:var(--c);background:#fff}
 .whole:has(input:checked){border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 10%,#fff)}
 .whole .nm{font-weight:500}
+.wishb{display:flex;align-items:center;gap:8px;margin-top:12px;height:36px;padding:0 14px 0 10px;border:1px solid var(--line);border-radius:18px;background:#fff;color:var(--ink);font:500 13px/1 Geist,sans-serif;cursor:pointer}
+.wishb svg{width:16px;height:16px;color:var(--soft)}.wishb:hover{border-color:var(--c)}.wishb:hover svg{color:var(--c)}
+.wishb.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff)}.wishb.on svg{color:var(--c);fill:var(--c)}
+.lb{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.lb li{display:grid;grid-template-columns:20px 1fr auto;gap:2px 10px;align-items:center}
+.lb .rk{font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.lb .nm{display:flex;align-items:center;gap:8px;font-weight:500;font-size:14px;min-width:0}.lb .nm i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.lb .sc{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lb .bd{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:4px}
+.lb .bd span{font-size:11px;line-height:20px;padding:0 8px;border-radius:10px;background:#f1f4f9;color:#4b5563;white-space:nowrap}
+.lb .bd span.new{background:color-mix(in srgb,var(--acc) 14%,#fff);color:var(--acc)}
 .whole-h{margin:8px 2px 0;font-size:12px;color:var(--mute)}
 .res li.row{display:flex;align-items:center;gap:4px}
 .res li.row button.go{flex:1;min-width:0}
@@ -223,6 +238,10 @@ input.col{width:40px;height:40px;border:1px solid var(--line);border-radius:10px
           <button class="b" type="submit">Add</button>
         </form>
       </div>
+      <div class="sec" id="lbSec">
+        <p class="lbl"><span>Leaderboard</span></p>
+        <ol class="lb" id="lb"></ol>
+      </div>
       <div class="sec">
         <p class="lbl"><span>By continent</span><small id="contN"></small></p>
         <ul class="conts" id="conts"></ul>
@@ -230,6 +249,10 @@ input.col{width:40px;height:40px;border:1px solid var(--line);border-radius:10px
       <div class="sec">
         <p class="lbl"><span id="listH">All trips</span><small id="listN"></small></p>
         <ul class="list" id="list"></ul>
+      </div>
+      <div class="sec" id="wlSec">
+        <p class="lbl"><span>Wishlist</span><small id="wlN"></small></p>
+        <ul class="list wl" id="wl"></ul>
       </div>
       <p class="note" id="note">Connecting to shared storage …</p>
       <button class="lnk xp" id="xp" type="button" hidden>Download a backup (JSON)</button>
@@ -242,6 +265,7 @@ input.col{width:40px;height:40px;border:1px solid var(--line);border-radius:10px
       <div class="for" id="cFor" role="radiogroup" aria-label="Adding for"></div>
       <label class="tick whole" id="cWhole"><input type="checkbox" id="cWholeI"><span class="nm" id="cWholeT"></span></label>
       <p class="whole-h" id="cWholeH">Just the country is enough. Ticking cities is optional.</p>
+      <button class="wishb" id="cWish" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg><span id="cWishT">Want to go</span></button>
       <div class="sec" style="margin-top:24px">
         <p class="lbl"><span>Cities</span><small id="cN"></small></p>
         <input type="text" id="cQ" placeholder="Search cities and towns" autocomplete="off" aria-label="Search cities and towns">
@@ -262,7 +286,7 @@ input.col{width:40px;height:40px;border:1px solid var(--line);border-radius:10px
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PAL=['#ff4f7b','#f59e0b','#06b6d4','#8b5cf6','#f97316','#10b981','#ec4899','#3b82f6'];
-const S={lpT:0,animT:0,userT:0,uid:null,owner:false,src:new Map(),base:new Map(),vbase:new Map(),people:new Map(),visits:new Map(),filter:'all',active:null,sel:null,cq:'',climit:60,countries:[],byId:new Map(),cityBy:new Map(),small:new Map(),hov:null,selAlt:2,db:null,readonly:false,local:false};
+const S={wish:new Map(),badges:null,intro:false,lpT:0,animT:0,userT:0,uid:null,owner:false,src:new Map(),base:new Map(),vbase:new Map(),people:new Map(),visits:new Map(),filter:'all',active:null,sel:null,cq:'',climit:60,countries:[],byId:new Map(),cityBy:new Map(),small:new Map(),hov:null,selAlt:2,db:null,readonly:false,local:false};
 let G=null,undo=null,toastTimer=0;
 const TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>';
 const CONT=new Map(),CONTN={EU:'Europe',AS:'Asia',AF:'Africa',NA:'North America',SA:'South America',OC:'Oceania',AN:'Antarctica'},CONTT={};
@@ -325,11 +349,13 @@ function paintGlobe(){
   const {cty,pts}=derive();
   const vis=f=>visible(cty.get(f.properties.id)||[]);
   const isSel=f=>f.properties.id===S.sel;
-  G.polygonCapColor(f=>{const ps=vis(f);if(ps.length)return tint(mix(ps.map(pColor)),isSel(f)?0.25:(S.sel?0.8:0.45));return isSel(f)?'#d9e5ff':(S.sel?'#f4f6fa':'#ffffff')})
+  const wsh=new Map();for(const w of S.wish.values()){if(!S.people.has(w.p)||!visible([w.p]).length)continue;if(!wsh.has(w.c))wsh.set(w.c,new Set());wsh.get(w.c).add(w.p)}
+  const wv=f=>[...(wsh.get(f.properties.id)||[])];
+  G.polygonCapColor(f=>{const ps=vis(f);if(!ps.length&&wv(f).length&&!isSel(f))return tint(mix(wv(f).map(pColor)),S.sel?0.94:0.86);if(ps.length)return tint(mix(ps.map(pColor)),isSel(f)?0.25:(S.sel?0.8:0.45));return isSel(f)?'#d9e5ff':(S.sel?'#f4f6fa':'#ffffff')})
    .polygonSideColor(f=>{const ps=vis(f);if(isSel(f))return '#2f6bff55';return ps.length?mix(ps.map(pColor))+(S.sel?'22':'55'):'#d5dce8aa'})
-   .polygonStrokeColor(f=>isSel(f)?'#2f6bff':(vis(f).length?'#ffffff':(S.sel?'#dde2ea':'#c3ccda')))
+   .polygonStrokeColor(f=>isSel(f)?'#2f6bff':(vis(f).length?'#ffffff':(wv(f).length?mix(wv(f).map(pColor)):(S.sel?'#dde2ea':'#c3ccda'))))
    .polygonAltitude(f=>{if(isSel(f))return 0.03;if(S.sel)return 0.004;const n=vis(f).length;return n?0.01+0.006*n:0.004})
-   .polygonLabel(f=>{const ps=[...(cty.get(f.properties.id)||[])];return '<div class="scene-tip"><b>'+esc(f.properties.e)+'</b>'+(ps.length?'<br>'+ps.map(p=>'<span style="color:'+pColor(p)+'">●</span> '+esc(pName(p))).join('<br>'):'')+'</div>'});
+   .polygonLabel(f=>{const ps=[...(cty.get(f.properties.id)||[])],ws=wv(f).filter(p=>!ps.includes(p));return '<div class="scene-tip"><b>'+esc(f.properties.e)+'</b>'+(ps.length?'<br>'+ps.map(p=>'<span style="color:'+pColor(p)+'">●</span> '+esc(pName(p))).join('<br>'):'')+(ws.length?'<br><span style="color:#6b7280">☆ Wishlist: '+ws.map(p=>esc(pName(p))).join(', ')+'</span>':'')+'</div>'});
   // city pins only for the selected country: visited cities, plus a decluttered set of the selected country's cities
   const pins=[];
   for(const pt of pts.values()){if(pt.c!==S.sel)continue;const ps=visible(pt.ps);if(ps.length)pins.push({lat:pt.lat,lng:pt.lng,n:pt.n,c:pt.c,ps,r:[pt.n,pt.n,pt.c,pt.lat,pt.lng,0]})}
@@ -388,6 +414,7 @@ function initGlobe(){
   const ro=new ResizeObserver(size);ro.observe($('globe'));size();
   paintGlobe();
   initGestures();
+  introFly();
 }
 
 /* ---------- touch gestures ---------- */
@@ -465,14 +492,15 @@ function merge(){
 }
 /* ---------- saving (Supabase) ---------- */
 async function save(path,data){
-  if(S.local){const seg=path.split('/'),id=seg.pop(),m=seg.pop()==='people'?S.people:S.visits;data?m.set(id,data):m.delete(id);renderAll();return true}
+  if(S.local){const seg=path.split('/'),id=seg.pop(),m=seg.pop()==='people'?S.people:((data&&data.k==='wish')||(!data&&S.wish.has(id))?S.wish:S.visits);data?m.set(id,data):m.delete(id);renderAll();return true}
   if(!S.db||!S.uid){flash('Unlock editing to change the map.');return false}
   const seg=path.split('/');if(seg.length<4)return true; // account marker, not needed here
   const id=seg.pop(),table=seg.pop()==='people'?'people':'visits';
   try{
     const q=data?S.db.from(table).upsert(Object.assign({id},data)):S.db.from(table).delete().eq('id',id);
     const {error}=await q;if(error)throw error;
-    if(data){(table==='people'?S.people:S.visits).set(id,data)}else{(table==='people'?S.people:S.visits).delete(id)}
+    const mp=table==='people'?S.people:((data&&data.k==='wish')||(!data&&S.wish.has(id))?S.wish:S.visits);
+    if(data)mp.set(id,data);else mp.delete(id);
     if(!S.base.has(id)&&table==='people')S.base.set(id,'t/'+S.uid);
     if(table==='visits'&&!S.vbase.has(id)&&data)S.vbase.set(id,S.base.get(data.p)||'t/'+S.uid);
     renderAll();return true}
@@ -487,13 +515,19 @@ async function toggleCity(r,on){
   if(!needActive())return;
   const p=S.active,[,n,c,lat,lng]=r;
   const ex=[...S.visits].find(([,v])=>v.p===p&&v.k==='city'&&v.c===c&&ck(v.n,v.lat,v.lng)===ck(n,lat,lng));
-  if(on&&!ex)await save(vPath('v'+rid(),p),{p,k:'city',n,c,lat,lng,t:Date.now()});
+  if(on&&!ex){if(await save(vPath('v'+rid(),p),{p,k:'city',n,c,lat,lng,t:Date.now()}))await dropWish(p,c)}
   if(!on&&ex){const vp=vPath(ex[0],p);if(await save(vp,null))flash(n+' removed for '+pName(p)+'.',[[vp,ex[1]]])}
+}
+async function dropWish(p,c){for(const [id,w] of [...S.wish])if(w.p===p&&w.c===c)await save(vPath(id,p),null)}
+async function toggleWish(c){
+  if(!needActive())return;const p=S.active,ex=[...S.wish].find(([,w])=>w.p===p&&w.c===c);
+  if(ex){await save(vPath(ex[0],p),null);return}
+  if(await save(vPath('w'+rid(),p),{p,k:'wish',c,t:Date.now()}))flash(cName(c)+' is on '+pName(p)+'\u2019s wishlist.');
 }
 async function toggleCountry(c,on){
   if(!needActive())return;
   const p=S.active,mine=[...S.visits].filter(([,v])=>v.p===p&&v.c===c);
-  if(on&&!mine.length){const b=bbox(S.byId.get(c));await save(vPath('v'+rid(),p),{p,k:'country',c,lat:b.lat,lng:b.lng,t:Date.now()})}
+  if(on&&!mine.length){const b=bbox(S.byId.get(c));if(await save(vPath('v'+rid(),p),{p,k:'country',c,lat:b.lat,lng:b.lng,t:Date.now()}))await dropWish(p,c)}
   if(!on&&mine.length){const back=[];for(const [id,v] of mine){const vp=vPath(id,p);if(await save(vp,null))back.push([vp,v])}
     if(back.length)flash(cName(c)+' removed for '+pName(p)+'.',back)}
 }
@@ -567,6 +601,7 @@ $('back').onclick=showHome;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.activeElement?.type!=='text')showHome()});
 $('cQ').addEventListener('input',()=>{S.cq=norm($('cQ').value.trim());S.climit=60;renderCountry()});
 $('cMore').onclick=()=>{S.climit+=120;renderCountry()};
+$('cWish').onclick=()=>toggleWish(S.sel);
 $('cWholeI').addEventListener('change',e=>toggleCountry(S.sel,e.target.checked));
 
 let hovT=0;
@@ -587,6 +622,8 @@ function renderCountry(){
   $('cWhole').style.setProperty('--c',col);
   $('cWholeI').checked=mine.length>0;$('cWholeI').disabled=!canEdit(a);
   $('cWholeH').hidden=!a||mine.length>0;
+  {const wb=$('cWish'),on=!!a&&[...S.wish.values()].some(w=>w.p===a&&w.c===c);wb.hidden=!a||!canEdit(a);wb.classList.toggle('on',on);wb.style.setProperty('--c',col);
+   $('cWishT').textContent=on?'On '+pName(a)+'\u2019s wishlist':(mine.length?'Want to go again':'Want to go');wb.setAttribute('aria-pressed',on)}
   $('cWholeT').textContent=a?(mine.length?pName(a)+' has been to '+cName(c):'Mark '+cName(c)+' as visited'+(editable().length>1?' for '+pName(a):'')):(S.readonly?'View only':'Add yourself as a traveller to tick places');
   // cities
   const mineC=new Set(mine.filter(v=>v.k==='city').map(v=>ck(v.n,v.lat,v.lng)));
@@ -681,9 +718,56 @@ function renderAll(){
   if(S.filter!=='all'&&!S.people.has(S.filter))S.filter='all';
   const f=document.activeElement;
   if(f&&f.type==='color'&&$('people').contains(f)){paintGlobe();return}
-  renderPeople();renderList();renderCountry();paintGlobe();
+  renderPeople();renderList();renderBoard();renderWish();renderCountry();paintGlobe();
   $('xp').hidden=!S.owner;
   $('addP').style.display=(S.readonly||(!S.local&&!S.uid&&S.db))?'none':'';
+}
+
+/* ---------- leaderboard & badges ---------- */
+const BALKANS=['AL','BA','HR','ME','MK','RS','SI','XK'];
+function statsOf(pid){
+  const cs=new Set(),cities=new Set();for(const v of S.visits.values()){if(v.p!==pid)continue;cs.add(v.c);if(v.k==='city')cities.add(v.n+'|'+v.c)}
+  const conts=new Set([...cs].map(c=>CONT.get(c)).filter(k=>k&&k!=='AN'));
+  return {c:cs.size,k:conts.size,s:cities.size,cs};
+}
+function badgesOf(st){
+  const b=[];
+  const cm=[[50,'50 countries'],[25,'25 countries'],[10,'10 countries'],[5,'5 countries'],[1,'First trip']].find(([n])=>st.c>=n);if(cm)b.push(cm[1]);
+  if(st.k>=6)b.push('All 6 continents');else if(st.k>=3)b.push(st.k+' continents');
+  if(st.s>=100)b.push('100 cities');else if(st.s>=25)b.push('City hopper');
+  if(BALKANS.every(c=>st.cs.has(c)))b.push('Balkans complete');
+  return b;
+}
+function renderBoard(){
+  const ol=$('lb');ol.innerHTML='';const ps=persons();$('lbSec').hidden=!ps.length;
+  const rows=ps.map(([id,p])=>{const st=statsOf(id);return {id,p,st,b:badgesOf(st)}}).sort((a,b)=>(b.st.c-a.st.c)||(b.st.s-a.st.s));
+  const prev=S.badges;S.badges=new Map(rows.map(r=>[r.id,r.b]));
+  rows.forEach((r,i)=>{const li=el('li');li.style.setProperty('--c',pColor(r.id));
+    const nm=el('span','nm');nm.append(el('i'),el('span',null,r.p.n));
+    li.append(el('span','rk',String(i+1)),nm,el('span','sc',plural(r.st.c,'country','countries')+' \u00b7 '+plural(r.st.k,'continent','continents')));
+    if(r.b.length){const bd=el('span','bd');const old=prev&&prev.get(r.id)||[];
+      r.b.forEach(t=>bd.append(el('span',prev&&!old.includes(t)?'new':null,t)));li.append(bd)}
+    ol.append(li);
+    if(prev&&prev.has(r.id)&&canEdit(r.id)){const nw=r.b.filter(t=>!prev.get(r.id).includes(t));
+      if(nw.length)setTimeout(()=>flash('New badge for '+r.p.n+': '+nw.join(', ')),400)}
+  });
+}
+function renderWish(){
+  const ul=$('wl');ul.innerHTML='';const one=S.filter!=='all';
+  const by=new Map();for(const w of S.wish.values()){if(!S.people.has(w.p)||(one&&w.p!==S.filter))continue;if(!by.has(w.c))by.set(w.c,new Set());by.get(w.c).add(w.p)}
+  $('wlN').textContent=by.size?plural(by.size,'country','countries'):'';
+  if(!by.size){ul.append(el('li','empty','Open a country and tap \u201cWant to go\u201d to add it here.'));ul.firstChild.style.cssText='border:0;padding:0;color:var(--mute);font-size:13px';return}
+  for(const c of [...by.keys()].sort((a,b)=>by.get(b).size-by.get(a).size||cName(a).localeCompare(cName(b),'en'))){
+    const li=el('li'),b=el('button','ent');b.type='button';const dots=el('span','dots');
+    by.get(c).forEach(p=>{const d=el('span','dot');d.style.background=pColor(p);d.title=pName(p);dots.append(d)});
+    b.append(dots,el('span','nm',cName(c)),el('span','sub',by.get(c).size>1?by.get(c).size+' want to go':'wants to go'));b.onclick=()=>selectCountry(c);li.append(b);ul.append(li)}
+}
+function introFly(){
+  if(S.intro||!G||S.sel||Date.now()-S.userT<5000&&S.userT)return;
+  let last=null;for(const v of S.visits.values())if(v.lat!=null&&(!last||(v.t||0)>(last.t||0)))last=v;
+  if(!last)return;S.intro=true;G.controls().autoRotate=false;
+  G.pointOfView({lat:last.lat,lng:last.lng,altitude:2.1},2400);
+  setTimeout(()=>{if(!S.sel&&!reduce)G.controls().autoRotate=true},2600);
 }
 
 /* ---------- loading ---------- */
@@ -710,8 +794,9 @@ async function loadAll(){
   if(pp.error||vv.error)throw (pp.error||vv.error);
   S.people=new Map();S.visits=new Map();S.base=new Map();S.vbase=new Map();
   for(const r of pp.data){const {id,owner,...d}=r;S.people.set(id,d);S.base.set(id,'t/'+owner)}
-  for(const r of vv.data){const {id,owner,...d}=r;for(const k in d)if(d[k]===null)delete d[k];S.visits.set(id,d);S.vbase.set(id,'t/'+owner)}
-  nextColor();renderAll();
+  S.wish=new Map();
+  for(const r of vv.data){const {id,owner,...d}=r;for(const k in d)if(d[k]===null)delete d[k];(d.k==='wish'?S.wish:S.visits).set(id,d);S.vbase.set(id,'t/'+owner)}
+  nextColor();renderAll();introFly();
 }
 async function connect(){
   const cfg=window.WELTKARTE||{};
