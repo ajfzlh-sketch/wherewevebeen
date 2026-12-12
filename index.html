@@ -232,8 +232,7 @@ input.col{width:40px;height:40px;border:1px solid var(--line);border-radius:10px
         <ul class="list" id="list"></ul>
       </div>
       <p class="note" id="note">Connecting to shared storage …</p>
-      <button class="lnk xp" id="xp" type="button" hidden>Export all data (JSON)</button>
-      <label class="lnk xp" id="ip" hidden>Import data from the Claude map (JSON)<input type="file" accept=".json,application/json" id="ipF" hidden></label>
+      <button class="lnk xp" id="xp" type="button" hidden>Download a backup (JSON)</button>
     </div>
 
     <div class="view" id="vCountry" hidden>
@@ -683,7 +682,7 @@ function renderAll(){
   const f=document.activeElement;
   if(f&&f.type==='color'&&$('people').contains(f)){paintGlobe();return}
   renderPeople();renderList();renderCountry();paintGlobe();
-  $('xp').hidden=!S.owner;$('ip').hidden=!S.owner;
+  $('xp').hidden=!S.owner;
   $('addP').style.display=(S.readonly||(!S.local&&!S.uid&&S.db))?'none':'';
 }
 
@@ -732,17 +731,6 @@ function exportData(){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='weltkarte-data.json';document.body.append(a);a.click();a.remove();
 }
 $('xp').onclick=exportData;
-$('ipF').addEventListener('change',async e=>{
-  const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const o=JSON.parse(await f.text());const pk=['id','n','c','t'],vk=['id','p','k','c','n','lat','lng','t'];
-    const pick=(x,ks)=>Object.fromEntries(ks.filter(k=>x[k]!==undefined).map(k=>[k,x[k]]));
-    const pp=(o.people||[]).map(x=>pick(x,pk)),vv=(o.visits||[]).filter(x=>pp.some(p=>p.id===x.p)).map(x=>pick(x,vk));
-    flash('Importing '+pp.length+' travellers and '+vv.length+' places …');
-    let r=await S.db.from('people').upsert(pp);if(r.error)throw r.error;
-    for(let i=0;i<vv.length;i+=200){r=await S.db.from('visits').upsert(vv.slice(i,i+200));if(r.error)throw r.error}
-    await loadAll();flash('Imported '+pp.length+' travellers and '+vv.length+' places.');
-  }catch(err){flash('Import didn\u2019t work: '+(err.message||err))}
-});
 renderAll();
 loadGeo().then(()=>{
     try{if(typeof Globe!=='function')throw 0;initGlobe();$('load').remove()}
