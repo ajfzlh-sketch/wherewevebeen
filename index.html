@@ -733,6 +733,9 @@ function renderList(){
   if(S.sel){const its=byC.get(S.sel)||[],pp=new Set(its.map(v=>v.p)).size,cc=new Set(its.filter(v=>v.k==='city').map(v=>v.n)).size;
     stv=[[pp,pp===1?'traveller':'travellers'],[cc,cc===1?'city':'cities']]}
   stv.forEach(([v,l])=>{const d=el('div');d.append(el('b',null,v),typeof l==='string'?el('span',null,l):l);st.append(d)});
+  if(!sc.hidden&&!S.scopeIntro&&matchMedia('(max-width:760px)').matches){S.scopeIntro=true;sc.classList.add('show');
+    const shut=()=>{clearTimeout(tm);sc.classList.remove('show');const b=document.querySelector('.hud .info');if(b)b.setAttribute('aria-expanded',false)};
+    const tm=setTimeout(shut,6000);$('globe').addEventListener('pointerdown',shut,{once:true})}
   if(!sc.hidden){const ib=el('button','info','i'),open=sc.classList.contains('show');ib.setAttribute('aria-label','How is this counted?');ib.setAttribute('aria-expanded',open);
     ib.onclick=()=>{const o=sc.classList.toggle('show');ib.setAttribute('aria-expanded',o)};st.append(ib)}
   const cbox=$('conts');cbox.innerHTML='';const per={};for(const c of byC.keys()){const k=CONT.get(c);if(k)per[k]=(per[k]||0)+1}
