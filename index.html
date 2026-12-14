@@ -49,6 +49,7 @@ button{font:inherit;color:inherit}
 .hud .stats div{display:flex;flex-direction:column;gap:2px}
 .hud .stats b{font-size:24px;font-weight:500;letter-spacing:-.02em;line-height:1}
 .hud .stats span{color:var(--mute);font-size:13px;line-height:1.2}
+.hud .scope{margin:12px 0 0;color:var(--mute);font-size:13px;line-height:1.4;max-width:340px}
 .load{position:absolute;inset:0;right:calc(var(--dw) * var(--open));display:grid;place-items:center;color:var(--mute);padding:24px;text-align:center;transition:right .35s ease}
 .bar{position:absolute;bottom:24px;left:calc((100% - var(--dw) * var(--open)) / 2);transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:999px;max-width:calc(100% - var(--dw) * var(--open) - 48px);overflow-x:auto;transition:left .35s ease;scrollbar-width:none}
 .chip{display:flex;align-items:center;justify-content:center;line-height:1;gap:8px;height:36px;padding:0 16px;border-radius:999px;border:0;background:none;color:var(--mute);font-size:14px;cursor:pointer;white-space:nowrap}
@@ -205,7 +206,7 @@ input.col{width:40px;height:40px;border:1px solid var(--line);border-radius:10px
   .tog{right:16px;top:16px}
   .lockb{right:64px;top:16px;padding:0;width:40px;justify-content:center}.lockb span{display:none}
   .hud{left:20px;top:18px;right:120px}.hud h1{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hud .eyb{margin-bottom:4px;font-size:11px}
-  .hud .stats{gap:20px;margin-top:10px}.hud .stats b{font-size:17px}.hud .stats span{font-size:12px}
+  .hud .stats{gap:20px;margin-top:10px}.hud .stats b{font-size:17px}.hud .stats span{font-size:12px}.hud .scope{font-size:12px;margin-top:6px}
   #globe,.load{top:96px;transition:none}
   #globe{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 28px);mask-image:linear-gradient(to bottom,transparent 0,#000 28px)}
   .drawer{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -223,6 +224,7 @@ input.col{width:40px;height:40px;border:1px solid var(--line);border-radius:10px
     <div class="eyb" id="hudE" hidden>Where we've been</div>
     <h1 id="hudT">Where we've been</h1>
     <div class="stats" id="stats"></div>
+    <p class="scope" id="scope" hidden></p>
   </div>
   <div class="bar glass" id="bar" role="toolbar" aria-label="Show travels of"></div>
   <button class="tog glass" id="tog" aria-controls="drawer" aria-expanded="true" aria-label="Hide panel">
@@ -241,7 +243,7 @@ input.col{width:40px;height:40px;border:1px solid var(--line);border-radius:10px
       </div>
       <div class="sec acct" id="acct"></div>
       <div class="sec">
-        <p class="lbl">Travellers</p>
+        <p class="lbl"><span>Travellers</span><small>each person on their own</small></p>
         <div class="people" id="people"></div>
         <form class="add" id="addP">
           <input type="text" id="pName" placeholder="New traveller" maxlength="40" aria-label="Traveller's name">
@@ -719,7 +721,10 @@ function renderList(){
   const cityN=new Set(rel.filter(([,v])=>v.k==='city').map(([,v])=>v.n+'|'+v.c)).size;
   const st=$('stats');st.innerHTML='';
   $('hudE').hidden=!S.sel;$('hudT').textContent=S.sel?cName(S.sel):'Where we\u2019ve been';
-  let stv=[[byC.size,byC.size===1?'country':'countries'],[cityN,cityN===1?'city':'cities'],[Math.round(byC.size/1.95)+'%','of the world']];
+  const tog=!one&&S.people.size>1,sx=tog?' together':'';
+  let stv=[[byC.size,(byC.size===1?'country':'countries')+sx],[cityN,(cityN===1?'city':'cities')+sx],[Math.round(byC.size/1.95)+'%','of the world']];
+  const sc=$('scope');sc.hidden=!!S.sel||!(tog||one&&S.people.size>1);
+  sc.textContent=tog?'All travellers combined. A country that several of you have been to is counted once.':one?'Only '+pName(S.filter)+'\u2019s trips. Tap \u201cEveryone\u201d to see all of you together.':'';
   if(S.sel){const its=byC.get(S.sel)||[],pp=new Set(its.map(v=>v.p)).size,cc=new Set(its.filter(v=>v.k==='city').map(v=>v.n)).size;
     stv=[[pp,pp===1?'traveller':'travellers'],[cc,cc===1?'city':'cities']]}
   stv.forEach(([v,l])=>{const d=el('div');d.append(el('b',null,v),el('span',null,l));st.append(d)});
